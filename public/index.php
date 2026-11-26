@@ -12,6 +12,7 @@ require_once __DIR__ . '/../app/core/Auth.php';
 
 // Services
 require_once __DIR__ . '/../app/services/ImageService.php';
+require_once __DIR__ . '/../app/services/CartService.php';
 
 // Models
 require_once __DIR__ . '/../app/models/User.php';
@@ -19,6 +20,7 @@ require_once __DIR__ . '/../app/models/Category.php';
 require_once __DIR__ . '/../app/models/Product.php';
 require_once __DIR__ . '/../app/models/ProductImage.php';
 require_once __DIR__ . '/../app/models/Contact.php';
+require_once __DIR__ . '/../app/models/Cart.php';
 
 // Controllers
 require_once __DIR__ . '/../app/controllers/HomeController.php';
@@ -26,6 +28,7 @@ require_once __DIR__ . '/../app/controllers/CategoryController.php';
 require_once __DIR__ . '/../app/controllers/ProductController.php';
 require_once __DIR__ . '/../app/controllers/PolicyController.php';
 require_once __DIR__ . '/../app/controllers/ContactController.php';
+require_once __DIR__ . '/../app/controllers/CartController.php';
 require_once __DIR__ . '/../app/controllers/AuthController.php';
 require_once __DIR__ . '/../app/controllers/AccountController.php';
 require_once __DIR__ . '/../app/controllers/admin/AdminAuthController.php';
@@ -65,6 +68,18 @@ if ($parts[0] === 'product') {
     $ctrl = new ProductController();
     if (method_exists($ctrl, $action)) {
         $ctrl->$action($param);
+    } else {
+        http_response_code(404);
+        require __DIR__ . '/../app/views/errors/404.php';
+    }
+    exit;
+}
+
+if ($parts[0] === 'cart') {
+    $action = $parts[1] ?? 'index';
+    $ctrl = new CartController();
+    if (method_exists($ctrl, $action)) {
+        $ctrl->$action();
     } else {
         http_response_code(404);
         require __DIR__ . '/../app/views/errors/404.php';

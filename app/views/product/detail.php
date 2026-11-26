@@ -43,6 +43,16 @@
         <?php endif; ?>
         <p class="fs-3 text-danger fw-bold"><?= format_vnd($product['price']) ?></p>
         <p style="white-space: pre-line;"><?= e($product['description']) ?></p>
+
+        <form id="addToCartForm" class="d-flex align-items-center gap-2 mt-3" data-product-id="<?= (int) $product['id'] ?>">
+            <?= csrf_field() ?>
+            <input type="number" name="quantity" value="1" min="1" max="<?= (int) $product['stock'] ?>"
+                   class="form-control" style="width: 90px;" <?= (int) $product['stock'] <= 0 ? 'disabled' : '' ?>>
+            <button type="submit" class="btn btn-primary" <?= (int) $product['stock'] <= 0 ? 'disabled' : '' ?>>
+                Thêm vào giỏ hàng
+            </button>
+        </form>
+        <div id="addToCartMsg" class="mt-2 small"></div>
     </div>
 </div>
 <?php if (!empty($related)): ?>
@@ -65,4 +75,35 @@ document.querySelectorAll('.thumb-select').forEach(function (thumb) {
         this.classList.add('border-primary', 'border-2');
     });
 });
+
+var addForm = document.getElementById('addToCartForm');
+if (addForm) {
+    addForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var formData = new FormData(addForm);
+        formData.append('product_id', addForm.dataset.productId);
+        fetch('<?= e(base_url('cart/add')) ?>', {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            body: formData
+        })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+            var msg = document.getElementById('addToCartMsg');
+            msg.textContent = data.message;
+            msg.className = 'mt-2 small ' + (data.success ? 'text-success' : 'text-danger');
+            if (data.success) {
+                var badge = document.getElementById('cartBadge');
+                if (badge) {
+                    badge.textContent = data.cart_count;
+                }
+            }
+        })
+        .catch(function () {
+            var msg = document.getElementById('addToCartMsg');
+            msg.textContent = 'Có lỗi xảy ra, vui lòng thử lại.';
+            msg.className = 'mt-2 small text-danger';
+        });
+    });
+}
 </script>

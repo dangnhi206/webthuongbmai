@@ -48,7 +48,13 @@
                     <button class="btn btn-sm btn-outline-primary" type="submit">Tìm</button>
                 </form>
 
-                <ul class="navbar-nav">
+                <ul class="navbar-nav align-items-lg-center">
+                    <li class="nav-item">
+                        <a class="nav-link" href="<?= e(base_url('cart/index')) ?>">
+                            Giỏ hàng
+                            <span id="cartBadge" class="badge rounded-pill bg-danger"><?= Cart::totalQuantity() ?></span>
+                        </a>
+                    </li>
                     <?php if (Auth::check()): ?>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
