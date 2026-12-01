@@ -13,6 +13,7 @@ require_once __DIR__ . '/../app/core/Auth.php';
 // Services
 require_once __DIR__ . '/../app/services/ImageService.php';
 require_once __DIR__ . '/../app/services/CartService.php';
+require_once __DIR__ . '/../app/services/PricingService.php';
 
 // Models
 require_once __DIR__ . '/../app/models/User.php';
@@ -21,6 +22,7 @@ require_once __DIR__ . '/../app/models/Product.php';
 require_once __DIR__ . '/../app/models/ProductImage.php';
 require_once __DIR__ . '/../app/models/Contact.php';
 require_once __DIR__ . '/../app/models/Cart.php';
+require_once __DIR__ . '/../app/models/Coupon.php';
 
 // Controllers
 require_once __DIR__ . '/../app/controllers/HomeController.php';
@@ -38,6 +40,7 @@ require_once __DIR__ . '/../app/controllers/admin/AdminCategoryController.php';
 require_once __DIR__ . '/../app/controllers/admin/AdminProductController.php';
 require_once __DIR__ . '/../app/controllers/admin/AdminProductImageController.php';
 require_once __DIR__ . '/../app/controllers/admin/AdminContactController.php';
+require_once __DIR__ . '/../app/controllers/admin/AdminCouponController.php';
 
 // Simple Router
 $url = $_GET['url'] ?? '';
@@ -141,6 +144,7 @@ if ($parts[0] === 'admin') {
         'product' => new AdminProductController(),
         'productImage' => new AdminProductImageController(),
         'contact' => new AdminContactController(),
+        'coupon' => new AdminCouponController(),
         default => null
     };
 

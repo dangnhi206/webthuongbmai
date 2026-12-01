@@ -59,6 +59,27 @@
 <?php endif; ?>
 
 <h2 class="h5 mb-3">Khuyến mãi</h2>
-<div class="alert alert-light border text-muted mb-0">
-    Các mã giảm giá đang áp dụng sẽ hiển thị tại đây từ Buổi 7, sau khi xây dựng xong chức năng khuyến mãi và tính tiền ở máy chủ.
-</div>
+<?php if (empty($coupons)): ?>
+    <p class="text-muted mb-0">Hiện chưa có mã khuyến mãi nào đang áp dụng.</p>
+<?php else: ?>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        <?php foreach ($coupons as $cp): ?>
+            <div class="col">
+                <div class="border rounded p-3 bg-light h-100">
+                    <span class="badge bg-danger mb-2"><?= e($cp['code']) ?></span>
+                    <p class="mb-1 fw-bold">
+                        <?php if ($cp['type'] === 'percent'): ?>
+                            Giảm <?= (int) $cp['value'] ?>%<?= $cp['max_discount'] ? ' (tối đa ' . format_vnd($cp['max_discount']) . ')' : '' ?>
+                        <?php else: ?>
+                            Giảm <?= format_vnd($cp['value']) ?>
+                        <?php endif; ?>
+                    </p>
+                    <p class="small text-muted mb-0">
+                        Cho đơn từ <?= format_vnd($cp['min_order']) ?> &middot;
+                        HSD: <?= e(date('d/m/Y', strtotime($cp['end_date']))) ?>
+                    </p>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>

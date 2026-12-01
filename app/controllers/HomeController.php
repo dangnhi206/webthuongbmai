@@ -6,10 +6,12 @@ class HomeController extends Controller
     {
         $featured = $this->fetchProducts("p.is_featured = 1 AND p.status = 'active'", 8);
         $newest = $this->fetchProducts("p.status = 'active'", 8);
+        $coupons = Coupon::activeList();
         $this->view('home/index', [
             'pageTitle' => 'Trang chủ',
             'featured' => $featured,
             'newest' => $newest,
+            'coupons' => $coupons,
         ]);
     }
 

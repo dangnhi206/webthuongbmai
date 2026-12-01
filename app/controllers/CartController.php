@@ -12,9 +12,23 @@ class CartController extends Controller
             flash('error', 'Đã bỏ khỏi giỏ hàng vì ngừng kinh doanh hoặc không còn tồn tại: ' . e(implode(', ', $cart['removed'])));
         }
 
+        $shippingMethod = in_array($_SESSION['shipping_method'] ?? '', ['standard', 'express'], true)
+            ? $_SESSION['shipping_method']
+            : 'standard';
+        $couponCode = (string) ($_SESSION['coupon_code'] ?? '');
+        $pricing = PricingService::calculate($cart['lines'], $couponCode, $shippingMethod);
+
+        // Ma da luu trong session nhung khong con hop le luc nay (vd vua het han/het luot) -> tu go
+        if ($couponCode !== '' && !empty($pricing['errors'])) {
+            unset($_SESSION['coupon_code']);
+        }
+
         $this->view('cart/index', [
             'pageTitle' => 'Giỏ hàng',
             'cart' => $cart,
+            'pricing' => $pricing,
+            'shippingMethod' => $shippingMethod,
+            'couponCode' => $couponCode,
         ]);
     }
 
@@ -77,6 +91,38 @@ class CartController extends Controller
         verify_csrf($_POST['csrf_token'] ?? '');
         Cart::clear();
         $this->redirect('cart/index');
+    }
+
+    /** AJAX: nhan ma giam gia + phuong thuc van chuyen, tra ve bang tong ket moi dang JSON */
+    public function applyCoupon(): void
+    {
+        verify_csrf($_POST['csrf_token'] ?? '');
+        $code = trim((string) ($_POST['coupon_code'] ?? ''));
+        $shippingMethod = in_array($_POST['shipping_method'] ?? '', ['standard', 'express'], true)
+            ? $_POST['shipping_method']
+            : 'standard';
+
+        $cart = CartService::build();
+        $pricing = PricingService::calculate($cart['lines'], $code, $shippingMethod);
+
+        $_SESSION['shipping_method'] = $shippingMethod;
+        if ($code === '' || !empty($pricing['errors'])) {
+            unset($_SESSION['coupon_code']);
+        } else {
+            $_SESSION['coupon_code'] = $code;
+        }
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => empty($pricing['errors']),
+            'errors' => $pricing['errors'],
+            'subtotal_fmt' => format_vnd($pricing['subtotal']),
+            'discount_fmt' => format_vnd($pricing['discount']),
+            'shipping_fee' => $pricing['shipping_fee'],
+            'shipping_fee_fmt' => format_vnd($pricing['shipping_fee']),
+            'total_fmt' => format_vnd($pricing['total']),
+        ]);
+        exit;
     }
 
     /** Goi AJAX (co header X-Requested-With) nhan ve JSON; form thuong thi redirect kem flash. */
