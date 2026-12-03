@@ -1,7 +1,4 @@
 <?php
-// app/services/PricingService.php
-// Noi DUY NHAT tinh tien don hang: tien hang, giam gia, phi van chuyen, tong thanh toan.
-// Buoi 8 (dat hang) se dung lai NGUYEN VEN ham calculate() nay, khong viet lai cong thuc o noi khac.
 class PricingService
 {
     public const SHIPPING_FEES = [
@@ -11,14 +8,6 @@ class PricingService
 
     public const FREE_SHIP_THRESHOLD = 500000;
 
-    /**
-     * HAM THUAN TUY (pure function): khong doc $_SESSION, khong ghi CSDL, khong echo.
-     * Chi doc Coupon::findByCode() (truy van CHI DOC) de kiem tra ma giam gia.
-     *
-     * @param array $cartLines Danh sach dong gio hang (xem CartService::build()), moi dong can co khoa 'line_total'.
-     * @param string|null $couponCode Ma giam gia nguoi dung nhap, co the rong/null.
-     * @param string $shippingMethod 'standard' hoac 'express'.
-     */
     public static function calculate(array $cartLines, ?string $couponCode, string $shippingMethod): array
     {
         $subtotal = 0.0;
@@ -46,7 +35,7 @@ class PricingService
                 } elseif ($subtotal < (float) $found['min_order']) {
                     $errors[] = 'Đơn hàng chưa đạt giá trị tối thiểu ' . format_vnd($found['min_order']) . ' để áp dụng mã này.';
                 } else {
-                    $coupon = $found; // qua het cac dieu kien -> ma hop le
+                    $coupon = $found;
                 }
             }
         }
@@ -57,10 +46,9 @@ class PricingService
                 if ($coupon['max_discount'] !== null) {
                     $discount = min($discount, (float) $coupon['max_discount']);
                 }
-            } else { // 'fixed'
+            } else {
                 $discount = (float) $coupon['value'];
             }
-            // Giam gia KHONG BAO GIO duoc vuot tien hang, bat ke loai giam gia nao
             $discount = min($discount, $subtotal);
         }
 

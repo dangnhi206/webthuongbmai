@@ -1,5 +1,4 @@
 <?php
-// app/controllers/admin/AdminCategoryController.php
 class AdminCategoryController extends AdminController
 {
     public function index(): void

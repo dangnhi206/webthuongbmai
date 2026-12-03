@@ -1,5 +1,4 @@
 <?php
-// app/controllers/ProductController.php
 class ProductController extends Controller
 {
     private const PER_PAGE = 12;
@@ -33,8 +32,7 @@ class ProductController extends Controller
 
     public function search(): void
     {
-        Database::$queryCount = 0; // reset de dem rieng cho trang nay
-
+        Database::$queryCount = 0;
         $filters = [
             'q' => trim((string) ($_GET['q'] ?? '')),
             'category' => $_GET['category'] ?? '',
@@ -44,7 +42,6 @@ class ProductController extends Controller
             'sort' => $_GET['sort'] ?? 'newest',
         ];
         $page = max(1, (int) ($_GET['page'] ?? 1));
-
         $result = Product::search($filters, $page, self::PER_PAGE);
 
         $this->view('product/search', [
@@ -57,7 +54,6 @@ class ProductController extends Controller
         ]);
     }
 
-    /** $limit = 4 la hang so co dinh trong ma nguon, khong phai du lieu nguoi dung */
     private function fetchRelated(int $categoryId, int $excludeProductId): array
     {
         $sql = "SELECT p.*, pi.file_name AS image

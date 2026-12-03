@@ -1,5 +1,4 @@
 <?php
-// app/models/Category.php
 class Category extends Model
 {
     protected static string $table = 'categories';
@@ -19,7 +18,6 @@ class Category extends Model
         return (int) $stmt->fetchColumn();
     }
 
-    /** Danh sach danh muc dang hien thi, dung cho menu va trang chu */
     public static function activeList(): array
     {
         return static::db()
@@ -27,7 +25,6 @@ class Category extends Model
             ->fetchAll();
     }
 
-    /** Tao slug khong dau, chu thuong, cach nhau bang dau gach ngang */
     public static function slugify(string $name): string
     {
         $slug = mb_strtolower(trim($name), 'UTF-8');

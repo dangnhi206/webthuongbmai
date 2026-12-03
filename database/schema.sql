@@ -1,8 +1,7 @@
--- Database Schema for Shop Online (Buoi 1, 2, 3, 4, 5, 6, 7)
+-- Database Schema for Shop Online (Buoi 1 -> Buoi 8)
 CREATE DATABASE IF NOT EXISTS `shop_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE `shop_db`;
 
--- Bang categories
 CREATE TABLE IF NOT EXISTS `categories` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `name` VARCHAR(255) NOT NULL,
@@ -12,7 +11,6 @@ CREATE TABLE IF NOT EXISTS `categories` (
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Bang products
 CREATE TABLE IF NOT EXISTS `products` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `category_id` INT NOT NULL,
@@ -27,10 +25,13 @@ CREATE TABLE IF NOT EXISTS `products` (
     `status` ENUM('active', 'inactive') DEFAULT 'active',
     `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT `fk_products_categories` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT
+    CONSTRAINT `fk_products_categories` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE RESTRICT,
+    INDEX `idx_products_name` (`name`),
+    INDEX `idx_products_brand` (`brand`),
+    INDEX `idx_products_price` (`price`),
+    INDEX `idx_products_sold_count` (`sold_count`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Bang product_images (Buoi 3)
 CREATE TABLE IF NOT EXISTS `product_images` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `product_id` INT NOT NULL,
@@ -43,7 +44,6 @@ CREATE TABLE IF NOT EXISTS `product_images` (
     CONSTRAINT `fk_product_images_products` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Bang users (Buoi 2)
 CREATE TABLE IF NOT EXISTS `users` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `full_name` VARCHAR(255) NOT NULL,
@@ -57,7 +57,6 @@ CREATE TABLE IF NOT EXISTS `users` (
     `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ===================== BUOI 4 =====================
 CREATE TABLE IF NOT EXISTS `contacts` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `full_name` VARCHAR(150) NOT NULL,
@@ -67,13 +66,6 @@ CREATE TABLE IF NOT EXISTS `contacts` (
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ===================== BUOI 5 =====================
-ALTER TABLE products ADD INDEX idx_products_name (name);
-ALTER TABLE products ADD INDEX idx_products_brand (brand);
-ALTER TABLE products ADD INDEX idx_products_price (price);
-ALTER TABLE products ADD INDEX idx_products_sold_count (sold_count);
-
--- ===================== BUOI 7 =====================
 CREATE TABLE IF NOT EXISTS `coupons` (
     `id` INT AUTO_INCREMENT PRIMARY KEY,
     `code` VARCHAR(50) NOT NULL UNIQUE,
@@ -89,20 +81,50 @@ CREATE TABLE IF NOT EXISTS `coupons` (
     `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Du lieu mau Categories
+CREATE TABLE IF NOT EXISTS `orders` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `code` VARCHAR(20) NOT NULL UNIQUE,
+    `user_id` INT NOT NULL,
+    `receiver_name` VARCHAR(150) NOT NULL,
+    `phone` VARCHAR(20) NOT NULL,
+    `address` VARCHAR(255) NOT NULL,
+    `shipping_method` ENUM('standard','express') NOT NULL DEFAULT 'standard',
+    `shipping_fee` DECIMAL(12,2) NOT NULL DEFAULT 0,
+    `subtotal` DECIMAL(12,2) NOT NULL,
+    `discount` DECIMAL(12,2) NOT NULL DEFAULT 0,
+    `total` DECIMAL(12,2) NOT NULL,
+    `coupon_id` INT NULL,
+    `payment_method` VARCHAR(20) NOT NULL DEFAULT 'cod',
+    `status` ENUM('PENDING','CONFIRMED','SHIPPING','DELIVERED','CANCELLED') NOT NULL DEFAULT 'PENDING',
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (`user_id`) REFERENCES `users`(`id`),
+    FOREIGN KEY (`coupon_id`) REFERENCES `coupons`(`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `order_items` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `order_id` INT NOT NULL,
+    `product_id` INT NOT NULL,
+    `product_name` VARCHAR(255) NOT NULL,
+    `price` DECIMAL(12,2) NOT NULL,
+    `quantity` INT NOT NULL,
+    `line_total` DECIMAL(12,2) NOT NULL,
+    FOREIGN KEY (`order_id`) REFERENCES `orders`(`id`),
+    FOREIGN KEY (`product_id`) REFERENCES `products`(`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Du lieu mau
 INSERT INTO `categories` (`id`, `name`, `slug`, `status`) VALUES
 (1, 'Điện thoại', 'dien-thoai', 'active'),
 (2, 'Laptop', 'laptop', 'active'),
 (3, 'Phụ kiện', 'phu-kien', 'active')
 ON DUPLICATE KEY UPDATE `name`=VALUES(`name`);
 
--- Du lieu mau Users (Buoi 2)
 INSERT INTO `users` (`full_name`, `email`, `password`, `role`, `status`) VALUES
 ('Quản trị viên', 'admin@shop.local', '$2y$10$3bcAYXYYxv7TuWI9KH3zOOSDGTT8Q7P/ptvLmboC/WyXdJRWkVYku', 'admin', 'active'),
 ('Nhân viên bán hàng', 'staff@shop.local', '$2y$10$Q2u2cILb1athiBr5Nz9njOJSvQwfjB333zsvP4omlakUD9rCTpBO2', 'staff', 'active')
 ON DUPLICATE KEY UPDATE `email`=VALUES(`email`);
 
--- Du lieu mau Coupons (Buoi 7)
 INSERT INTO `coupons` (`code`, `type`, `value`, `min_order`, `max_discount`, `start_date`, `end_date`, `usage_limit`, `used_count`, `status`) VALUES
 ('SALE10', 'percent', 10, 200000, 50000, '2026-01-01', '2026-12-31', 0, 0, 'active'),
 ('GIAM50K', 'fixed', 50000, 300000, NULL, '2026-01-01', '2026-12-31', 100, 0, 'active'),

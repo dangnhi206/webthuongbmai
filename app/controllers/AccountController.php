@@ -1,5 +1,4 @@
 <?php
-// app/controllers/AccountController.php
 class AccountController extends Controller
 {
     public function __construct()

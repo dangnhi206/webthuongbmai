@@ -1,5 +1,4 @@
 <?php
-// app/controllers/admin/AdminProductController.php
 class AdminProductController extends AdminController
 {
     public function index(): void
@@ -80,6 +79,13 @@ class AdminProductController extends AdminController
     {
         verify_csrf($_POST['csrf_token'] ?? '');
         $id = (int) ($_POST['id'] ?? 0);
+
+        if (Product::hasOrderHistory($id)) {
+            flash('error', 'Sản phẩm đã có trong đơn hàng, không thể xóa. Hãy chuyển sang trạng thái "Ngừng kinh doanh" thay vì xóa.');
+            $this->redirect('admin/product');
+            return;
+        }
+
         ProductImage::deleteAllForProduct($id);
         Product::delete($id);
         flash('success', 'Đã xoá sản phẩm và toàn bộ ảnh liên quan.');

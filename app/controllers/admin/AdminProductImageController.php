@@ -1,5 +1,4 @@
 <?php
-// app/controllers/admin/AdminProductImageController.php
 class AdminProductImageController extends AdminController
 {
     public function upload(): void

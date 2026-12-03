@@ -1,6 +1,4 @@
 <?php
-// app/core/Auth.php
-// Quan ly phien dang nhap va kiem tra quyen truy cap
 class Auth
 {
     public static function login(array $user): void

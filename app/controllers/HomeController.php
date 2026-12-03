@@ -1,5 +1,4 @@
 <?php
-// app/controllers/HomeController.php
 class HomeController extends Controller
 {
     public function index(): void
@@ -15,7 +14,6 @@ class HomeController extends Controller
         ]);
     }
 
-    /** $limit la hang so co dinh (8), khong phai du lieu nguoi dung nhap vao */
     private function fetchProducts(string $where, int $limit): array
     {
         $sql = "SELECT p.*, pi.file_name AS image

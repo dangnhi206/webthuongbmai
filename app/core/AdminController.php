@@ -1,5 +1,4 @@
 <?php
-// app/core/AdminController.php
 abstract class AdminController extends Controller
 {
     public function __construct()

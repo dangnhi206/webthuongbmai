@@ -1,8 +1,4 @@
 <?php
-// app/models/Cart.php
-// Gio hang luu trong session. CHI luu product_id va quantity - KHONG BAO GIO luu gia,
-// ten hay anh san pham (nhung thu nay luon duoc doc LAI tu CSDL moi lan hien thi,
-// xem app/services/CartService.php).
 class Cart
 {
     private const SESSION_KEY = 'cart';
@@ -14,14 +10,12 @@ class Cart
         }
     }
 
-    /** Toan bo gio hang hien co: [product_id => quantity] */
     public static function items(): array
     {
         self::ensure();
         return $_SESSION[self::SESSION_KEY];
     }
 
-    /** Them san pham vao gio; neu da co san trong gio thi CONG DON so luong */
     public static function add(int $productId, int $qty): void
     {
         self::ensure();
@@ -30,7 +24,6 @@ class Cart
         $_SESSION[self::SESSION_KEY][$productId] = $current + $qty;
     }
 
-    /** Dat so luong CHINH XAC cho 1 san pham (dung khi sua so luong tai trang gio hang) */
     public static function setQuantity(int $productId, int $qty): void
     {
         self::ensure();
@@ -52,7 +45,6 @@ class Cart
         $_SESSION[self::SESSION_KEY] = [];
     }
 
-    /** Tong so luong san pham trong gio - dung cho bieu tuong gio hang tren menu */
     public static function totalQuantity(): int
     {
         self::ensure();

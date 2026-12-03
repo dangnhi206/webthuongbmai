@@ -1,5 +1,4 @@
 <?php
-// app/core/Model.php
 abstract class Model
 {
     protected static string $table = '';

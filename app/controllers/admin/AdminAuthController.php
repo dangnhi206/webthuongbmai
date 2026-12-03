@@ -1,5 +1,4 @@
 <?php
-// app/controllers/admin/AdminAuthController.php
 class AdminAuthController extends Controller
 {
     public function login(): void

@@ -1,6 +1,4 @@
 <?php
-// app/core/helpers.php
-
 function e(?string $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
@@ -39,9 +37,6 @@ function product_image_url(?string $fileName, string $type = 'main'): string
     );
 }
 
-// ---------------------------------------------------------------
-// Bo sung Buoi 2: chong CSRF va thong bao flash (session-based)
-// ---------------------------------------------------------------
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf_token'])) {
@@ -77,9 +72,6 @@ function flash(string $key, ?string $message = null, string $type = 'success'): 
     return null;
 }
 
-// ---------------------------------------------------------------
-// Bo sung Buoi 4: HTML the san pham dung chung cho nhieu khoi/trang
-// ---------------------------------------------------------------
 function product_card_html(array $product): string
 {
     $url = e(base_url('product/detail/' . $product['id']));
@@ -101,18 +93,10 @@ function product_card_html(array $product): string
 HTML;
 }
 
-// ---------------------------------------------------------------
-// Bo sung Buoi 5: giu tham so loc/sap xep tren URL + thanh phan trang
-// ---------------------------------------------------------------
-/**
- * Tra ve URL trang tim kiem voi toan bo tham so GET hien tai duoc GIU NGUYEN,
- * chi ghi de nhung khoa co trong $override. Dung cho lien ket phan trang / doi sap xep
- * de khong lam mat dieu kien loc nguoi dung da chon.
- */
 function query_url(array $override = []): string
 {
     $params = $_GET;
-    unset($params['url']); // Loai bo tham so 'url' tu rewrite rule cua Apache (.htaccess)
+    unset($params['url']);
     $params = array_merge($params, $override);
     $params = array_filter($params, function ($v) {
         return $v !== '' && $v !== null && $v !== [];
@@ -121,10 +105,6 @@ function query_url(array $override = []): string
     return base_url('product/search') . ($query !== '' ? '?' . $query : '');
 }
 
-/**
- * Tra ve HTML thanh phan trang Bootstrap. $page: trang hien tai (tu 1),
- * $totalPages: tong so trang. Tra ve chuoi rong neu chi co 1 trang.
- */
 function pagination_html(int $page, int $totalPages): string
 {
     if ($totalPages <= 1) {

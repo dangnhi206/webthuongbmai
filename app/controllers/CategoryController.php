@@ -1,5 +1,4 @@
 <?php
-// app/controllers/CategoryController.php
 class CategoryController extends Controller
 {
     public function show($slug): void

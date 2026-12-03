@@ -1,5 +1,4 @@
 <?php
-// app/models/Product.php
 class Product extends Model
 {
     protected static string $table = 'products';
@@ -91,7 +90,6 @@ class Product extends Model
         ];
     }
 
-    /** Danh sach thuong hieu khac nhau, dung de hien danh sach loc */
     public static function distinctBrands(): array
     {
         $sql = "SELECT DISTINCT brand FROM products
@@ -100,10 +98,6 @@ class Product extends Model
         return static::db()->query($sql)->fetchAll(PDO::FETCH_COLUMN);
     }
 
-    /** Lay nhieu san pham theo danh sach id, kem anh dai dien, trong MOT truy van duy nhat.
-     * Dung cho gio hang - tranh goi find() lap lai tung dong (van de N+1 da hoc o Buoi 5).
-     * Tra ve dang [id => row] de tra cuu nhanh theo tung dong gio hang.
-     */
     public static function findManyWithImage(array $ids): array
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
@@ -131,7 +125,6 @@ class Product extends Model
         return $result;
     }
 
-    /** Kiem tra SKU da ton tai chua, loai tru 1 id khi dang sua san pham */
     public static function skuExists(string $sku, ?int $excludeId = null): bool
     {
         $sql = 'SELECT COUNT(*) FROM products WHERE sku = :sku';
@@ -142,6 +135,13 @@ class Product extends Model
         }
         $stmt = static::db()->prepare($sql);
         $stmt->execute($params);
+        return ((int) $stmt->fetchColumn()) > 0;
+    }
+
+    public static function hasOrderHistory(int $productId): bool
+    {
+        $stmt = static::db()->prepare('SELECT COUNT(*) FROM order_items WHERE product_id = :id');
+        $stmt->execute(['id' => $productId]);
         return ((int) $stmt->fetchColumn()) > 0;
     }
 }

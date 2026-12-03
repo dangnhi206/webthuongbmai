@@ -1,5 +1,4 @@
 <?php
-// app/controllers/admin/AdminContactController.php
 class AdminContactController extends AdminController
 {
     public function index(): void

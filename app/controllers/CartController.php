@@ -1,5 +1,4 @@
 <?php
-// app/controllers/CartController.php
 class CartController extends Controller
 {
     public function index(): void
@@ -18,7 +17,6 @@ class CartController extends Controller
         $couponCode = (string) ($_SESSION['coupon_code'] ?? '');
         $pricing = PricingService::calculate($cart['lines'], $couponCode, $shippingMethod);
 
-        // Ma da luu trong session nhung khong con hop le luc nay (vd vua het han/het luot) -> tu go
         if ($couponCode !== '' && !empty($pricing['errors'])) {
             unset($_SESSION['coupon_code']);
         }
@@ -32,7 +30,6 @@ class CartController extends Controller
         ]);
     }
 
-    /** Them san pham vao gio. Ho tro ca goi AJAX (tra JSON) lan gui form thuong (redirect). */
     public function add(): void
     {
         verify_csrf($_POST['csrf_token'] ?? '');
@@ -93,7 +90,6 @@ class CartController extends Controller
         $this->redirect('cart/index');
     }
 
-    /** AJAX: nhan ma giam gia + phuong thuc van chuyen, tra ve bang tong ket moi dang JSON */
     public function applyCoupon(): void
     {
         verify_csrf($_POST['csrf_token'] ?? '');
@@ -125,7 +121,6 @@ class CartController extends Controller
         exit;
     }
 
-    /** Goi AJAX (co header X-Requested-With) nhan ve JSON; form thuong thi redirect kem flash. */
     private function respond(bool $success, string $message): void
     {
         $isAjax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';

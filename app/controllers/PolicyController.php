@@ -1,5 +1,4 @@
 <?php
-// app/controllers/PolicyController.php
 class PolicyController extends Controller
 {
     public function index(): void

@@ -1,5 +1,4 @@
 <?php
-// app/controllers/admin/AdminUserController.php
 class AdminUserController extends AdminController
 {
     public function index(): void

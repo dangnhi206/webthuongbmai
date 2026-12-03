@@ -1,5 +1,4 @@
 <?php
-// app/controllers/AuthController.php
 class AuthController extends Controller
 {
     public function register(): void

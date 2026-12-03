@@ -1,5 +1,4 @@
 <?php
-// app/services/ImageService.php
 class ImageService
 {
     public static function validate(array $file): array
@@ -55,7 +54,6 @@ class ImageService
 
         $srcWidth = imagesx($source);
         $srcHeight = imagesy($source);
-
         $fileName = uniqid('prod_', true) . '.jpg';
 
         self::saveResized($source, $srcWidth, $srcHeight, IMAGE_MAIN_WIDTH, self::mainPath($fileName));

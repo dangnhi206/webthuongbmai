@@ -1,10 +1,8 @@
 <?php
-// app/models/Coupon.php
 class Coupon extends Model
 {
     protected static string $table = 'coupons';
 
-    /** Tim ma giam gia theo code, khong phan biet hoa/thuong (luon chuan hoa ve chu HOA) */
     public static function findByCode(string $code): ?array
     {
         $stmt = static::db()->prepare('SELECT * FROM coupons WHERE code = :code LIMIT 1');
@@ -13,7 +11,6 @@ class Coupon extends Model
         return $row === false ? null : $row;
     }
 
-    /** Danh sach ma DANG con hieu luc tai thoi diem hien tai - dung cho khoi "Khuyen mai" tren trang chu */
     public static function activeList(): array
     {
         $today = date('Y-m-d');

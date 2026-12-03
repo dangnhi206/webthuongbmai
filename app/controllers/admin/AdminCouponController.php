@@ -1,5 +1,4 @@
 <?php
-// app/controllers/admin/AdminCouponController.php
 class AdminCouponController extends AdminController
 {
     public function index(): void
@@ -49,7 +48,6 @@ class AdminCouponController extends AdminController
         $this->view('admin/coupon/form', ['pageTitle' => 'Sửa mã giảm giá', 'coupon' => $coupon, 'errors' => []]);
     }
 
-    /** Dung "tam ngung"/"kich hoat" thay vi xoa - giu lai lich su de con tham chieu tu don hang sau nay */
     public function toggle(): void
     {
         verify_csrf($_POST['csrf_token'] ?? '');
